@@ -7813,6 +7813,16 @@ namespace ArbPrecNet
                 Mpfr res = t(0);
                 Mpfr pdf = t(0);
                 Mpfr sf = t(0);
+                Mpfr mu1 = nan;
+                Mpfr mu2 = nan;
+                Mpfr mu3 = nan;
+                Mpfr mu4 = nan;
+                Mpfr variance = nan;
+                Mpfr stdev = nan;
+                Mpfr skewness = nan;
+                Mpfr kurtosis = nan;
+                Mpfr kurtosis_excess = nan;
+
                 if ((target == 1) || (target == 4))
                 {
                     Mpfr s = sqrt(b / (2 * pi));
@@ -7849,18 +7859,24 @@ namespace ArbPrecNet
                             s1 = 2 * s1 * s1;
                             res = a + b / s1; break;
                         } // isf, Qinv
-                    case 8: { res = t(8); break; } // Mean
-                    case 9: { res = t(9); break; } // Median
-                    case 10: { res = t(10); break; } // Mode
-                    case 11: { res = t(11); break; } // Variance
-                    case 12: { res = t(12); break; } // Stdev
-                    case 13: { res = t(13); break; } // Skewness
-                    case 14: { res = t(14); break; } // Kurtosis
-                    case 15: { res = t(15); break; } // KurtosisExcess
-                    case 16: { res = t(16); break; } // support_lower_endpoint
-                    case 17: { res = t(17); break; } // support_right
-                    case 18: { res = t(18); break; } // range_left
-                    case 19: { res = t(19); break; } // range_right
+                    case 8: { res = mu1; break; } // Mean
+                    case 9:
+                        {
+                            Mpfr s1 = erfc_inv(0.5);
+                            s1 = 2 * s1 * s1;
+                            res = a + b / s1; break;
+                        } // Median
+
+                    case 10: { res = a + b / 3; break; } // Mode
+                    case 11: { res = variance; break; } // Variance
+                    case 12: { res = stdev; break; } // Stdev
+                    case 13: { res = skewness; break; } // Skewness
+                    case 14: { res = kurtosis; break; } // Kurtosis
+                    case 15: { res = kurtosis_excess; break; } // KurtosisExcess
+                    case 16: { res = a; break; } // support_left
+                    case 17: { res = inf; break; } // support_right
+                    case 18: { res = -inf; break; } // range_left
+                    case 19: { res = inf; break; } // range_right
                     default: break;
                 }
                 return res;
@@ -7981,18 +7997,23 @@ namespace ArbPrecNet
                             s1 = 2 * s1 * s1;
                             res = a - b * log(s1); break;
                         } // isf, Qinv
-                    case 8: { res = t(8); break; } // Mean
-                    case 9: { res = t(9); break; } // Median
-                    case 10: { res = t(10); break; } // Mode
-                    case 11: { res = t(11); break; } // Variance
-                    case 12: { res = t(12); break; } // Stdev
-                    case 13: { res = t(13); break; } // Skewness
-                    case 14: { res = t(14); break; } // Kurtosis
-                    case 15: { res = t(15); break; } // KurtosisExcess
-                    case 16: { res = t(16); break; } // support_lower_endpoint
-                    case 17: { res = t(17); break; } // support_right
-                    case 18: { res = t(18); break; } // range_left
-                    case 19: { res = t(19); break; } // range_right
+                    case 8: { res = a + b * (log(2) + egamma); break; } // Mean
+                    case 9:
+                        {
+                            Mpfr s1 = erfc_inv(0.5);
+                            s1 = 2 * s1 * s1;
+                            res = a - b * log(s1); break;
+                        } // Median
+                    case 10: { res = a; break; } // Mode
+                    case 11: { res = pi * pi * b * b / 2; break; } // Variance
+                    case 12: { res = sqrt(pi * pi * b * b / 2); break; } // Stdev
+                    case 13: { res = 28 * sqrt(2) * zeta(3) / (pi * pi * pi); break; } // Skewness
+                    case 14: { res = t(7); break; } // Kurtosis
+                    case 15: { res = t(4); break; } // KurtosisExcess
+                    case 16: { res = t(lowestvalue()); break; } // support_left
+                    case 17: { res = t(maxvalue()); break; } // support_right
+                    case 18: { res = t(-inf); break; } // range_left
+                    case 19: { res = t(inf); break; } // range_right
                     default: break;
                 }
                 return res;
@@ -8117,7 +8138,8 @@ namespace ArbPrecNet
             {
                 var res = new Mpfr();
                 Lib_Mpfr_WaldDist(target, res.mpPtr, xqp.mpPtr, mu.mpPtr, b.mpPtr, ArbPrec.GetDps());
-                return res;
+                if (target == 14) return res + 6; // Kurtosis, corrects an eror in Boost Math
+                else { return res; }
             }
             [DllImport(ArbPrec.mpNum, EntryPoint = "Lib_Mpfr_WaldDist", CallingConvention = CallingConvention.Cdecl)]
             internal static extern void Lib_Mpfr_WaldDist(int target, IntPtr res, IntPtr xqp, IntPtr mu, IntPtr b, uint dps);
