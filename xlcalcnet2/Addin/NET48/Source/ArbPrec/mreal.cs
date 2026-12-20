@@ -1133,7 +1133,7 @@ namespace ArbPrecNet
 
 
 
-        /// <include file="docs.xml" path='docs/members[@name="ScalarFunctions"]/isposinf/*' />
+        /// <include file="docs.xml" path='docs/members[@name="ScalarFunctions"]/posinf/*' />
         public static Mpfr inf
         {
             get
@@ -8670,6 +8670,8 @@ namespace ArbPrecNet
             {
                 var res = new Mpfr();
                 Lib_Mpfr_StudentTDist(target, res.mpPtr, xqp.mpPtr, n.mpPtr, ArbPrec.GetDps());
+                if ((target == 16) || (target == 18)) return -inf; // lower endpoints, corrects an eror in Boost Math
+                if ((target == 17) || (target == 19)) return inf; // upper endpoints, corrects an eror in Boost Math
                 return res;
             }
             [DllImport(ArbPrec.mpNum, EntryPoint = "Lib_Mpfr_StudentTDist", CallingConvention = CallingConvention.Cdecl)]
