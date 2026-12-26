@@ -9078,6 +9078,8 @@ namespace ArbPrecNet
             {
                 var res = new Mpfr();
                 Lib_Mpfr_HypergeometricDist(target, res.mpPtr, xqp.mpPtr, r__, n__, NN__, ArbPrec.GetDps());
+                // Kurtosis and Excess Kurtosis: corrects an error in Boost Math
+                if ((target == 14) || (target == 15)) return res - 3;
                 return res;
             }
             [DllImport(ArbPrec.mpNum, EntryPoint = "Lib_Mpfr_HypergeometricDist", CallingConvention = CallingConvention.Cdecl)]
